@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MAZE — Pathfinding Visualizer</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+  <div class="app">
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo">
+          <span class="logo-box">M</span>
+          <span class="logo-text">MAZE</span>
+        </div>
+        <span class="header-sub">Pathfinding Visualizer</span>
+      </div>
+      <div class="header-right">
+        <div class="status-pill" id="statusPill">
+          <span class="status-dot"></span>
+          <span id="statusText">READY</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN LAYOUT -->
+    <main class="main">
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+
+        <section class="control-group">
+          <label class="group-label">GRID SIZE</label>
+          <div class="size-options">
+            <button class="size-btn active" data-size="15">15×15</button>
+            <button class="size-btn" data-size="21">21×21</button>
+            <button class="size-btn" data-size="31">31×31</button>
+            <button class="size-btn" data-size="41">41×41</button>
+          </div>
+        </section>
+
+        <section class="control-group">
+          <label class="group-label">ALGORITHM</label>
+          <div class="algo-options">
+            <button class="algo-btn active" data-algo="bfs">
+              <span class="algo-name">BFS</span>
+              <span class="algo-desc">Shortest path, unweighted</span>
+            </button>
+            <button class="algo-btn" data-algo="dijkstra">
+              <span class="algo-name">Dijkstra</span>
+              <span class="algo-desc">Weighted graph search</span>
+            </button>
+            <button class="algo-btn" data-algo="astar">
+              <span class="algo-name">A*</span>
+              <span class="algo-desc">Heuristic pathfinding</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="control-group">
+          <label class="group-label">SPEED</label>
+          <div class="slider-row">
+            <span class="slider-label">SLOW</span>
+            <input type="range" id="speedSlider" min="1" max="5" value="3" class="slider"/>
+            <span class="slider-label">FAST</span>
+          </div>
+        </section>
+
+        <section class="control-group">
+          <label class="group-label">MODE</label>
+          <div class="mode-options">
+            <button class="mode-btn active" id="modeSetStart" data-mode="start">
+              <span class="mode-dot start-dot"></span>SET START
+            </button>
+            <button class="mode-btn" id="modeSetEnd" data-mode="end">
+              <span class="mode-dot end-dot"></span>SET END
+            </button>
+            <button class="mode-btn" id="modeWall" data-mode="wall">
+              <span class="mode-dot wall-dot"></span>DRAW WALLS
+            </button>
+            <button class="mode-btn" id="modeErase" data-mode="erase">
+              <span class="mode-dot erase-dot"></span>ERASE WALLS
+            </button>
+          </div>
+        </section>
+
+        <div class="action-buttons">
+          <button class="btn-primary" id="btnGenerate">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            GENERATE MAZE
+          </button>
+          <button class="btn-secondary" id="btnSolve">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            SOLVE
+          </button>
+          <button class="btn-ghost" id="btnReset">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            RESET
+          </button>
+        </div>
+
+        <div class="legend">
+          <label class="group-label">LEGEND</label>
+          <div class="legend-items">
+            <div class="legend-item"><span class="legend-swatch start"></span>Start</div>
+            <div class="legend-item"><span class="legend-swatch end"></span>End</div>
+            <div class="legend-item"><span class="legend-swatch wall"></span>Wall</div>
+            <div class="legend-item"><span class="legend-swatch visited"></span>Visited</div>
+            <div class="legend-item"><span class="legend-swatch path"></span>Path</div>
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- CANVAS AREA -->
+      <div class="canvas-wrapper">
+        <div class="canvas-container">
+          <canvas id="mazeCanvas"></canvas>
+          <div class="canvas-overlay" id="canvasOverlay">
+            <div class="overlay-content">
+              <div class="overlay-icon">⬛</div>
+              <p>Click <strong>Generate Maze</strong> to begin</p>
+            </div>
+          </div>
+        </div>
+        <div class="canvas-hint" id="canvasHint">Click to set <strong>START</strong> point</div>
+      </div>
+
+      <!-- RIGHT SIDEBAR -->
+      <aside class="sidebar sidebar-right">
+        <div class="stats-panel" id="statsPanel">
+          <label class="group-label">STATS</label>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <span class="stat-val" id="statVisited">—</span>
+              <span class="stat-key">VISITED</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-val" id="statPath">—</span>
+              <span class="stat-key">PATH LEN</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-val" id="statTime">—</span>
+              <span class="stat-key">TIME</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-val" id="statAlgo">—</span>
+              <span class="stat-key">ALGO</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="log-panel" id="logPanel">
+          <label class="group-label">EVENT LOG</label>
+          <div class="log-container" id="logContainer"></div>
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+  <script src="utils/grid.js"></script>
+  <script src="algorithms/dfs_maze.js"></script>
+  <script src="algorithms/bfs.js"></script>
+  <script src="algorithms/dijkstra.js"></script>
+  <script src="algorithms/astar.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
